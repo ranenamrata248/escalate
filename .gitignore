@@ -1,0 +1,13 @@
+<CodeBlock language="gitignore" editable>
+node_modules/
+.env
+.env.local
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+</CodeBlock>
