@@ -1,13 +1,10 @@
-<CodeBlock language="gitignore" editable>
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 dist/
-build/
 coverage/
-*.log
-.DS_Store
 Thumbs.db
 .vscode/
 .idea/
-</CodeBlock>
+server/.env
