@@ -245,9 +245,8 @@ npm run build
 ### Follow-up Request
 ![Follow-up Request](screenshots/follow-up-request.png.png)
 
-### Backend Test Results
+### Backend Tests
 ![Backend Tests](screenshots/backend-tests.png.png)
-
 ## 10. Code0 Usage and Assessment Workflow
 
 Code0 was part of the Frigga assessment workflow. A task record is maintained at:
