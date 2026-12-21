@@ -302,9 +302,9 @@ The development and verification record is maintained separately in `code0-log.m
 
 ## 11. Known Limitations and Scope
 
-- The current React frontend implements registration, login, authentication restoration, and logout.
-- The authenticated frontend currently displays a welcome/account screen; a complete citizen complaint dashboard is not yet implemented.
-- Complaint management, follow-up, status updates, and escalation are available in the backend API.
+- The React frontend supports citizen registration, login, authentication restoration, and logout.
+- Authenticated citizens can submit complaints, view their complaints, open complaint details, and submit follow-up messages.
+- Staff-facing frontend workflows for status updates and escalation are not implemented; those operations are available through the backend API.
 - The project does not have an official PMC integration.
 - The seven-day SLA is a project-defined rule, not a government-mandated deadline.
 
