@@ -29,6 +29,7 @@ Backend tests are implemented using Jest and Supertest. Run them from the server
 
 ## 3. Project Structure
 
+```text
 escalate/
 ├── client/
 │   ├── public/
@@ -55,6 +56,7 @@ escalate/
 ├── .gitignore
 ├── code0-log.md
 └── README.md
+```
 
 ## 4. Backend Functionality
 
