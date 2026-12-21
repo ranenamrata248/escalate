@@ -214,7 +214,7 @@ function App() {
 
         <div className="visual-footer">
           <span>BUILT FOR CITIZENS</span>
-          <span>TRANSPARENT · ACCOUNTABLE · CONNECTED</span>
+          <span>TRANSPARENT Â· ACCOUNTABLE Â· CONNECTED</span>
         </div>
       </section>
 

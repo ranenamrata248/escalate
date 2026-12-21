@@ -3,6 +3,7 @@
 const mongoose = require('mongoose');
 const request = require('supertest');
 const { MongoMemoryServer } = require('mongodb-memory-server');
+const bcrypt = require('bcryptjs');
 
 const app = require('../app');
 const User = require('../models/User');
@@ -106,6 +107,23 @@ describe('Authentication API', () => {
     expect(response.body.user.role).toBe('CITIZEN');
   });
 
+  test('stores registered passwords as hashes and never returns them', async () => {
+    const response = await registerCitizen({
+      name: 'Hashed Citizen',
+      email: 'hashed@test.com',
+      password: 'HashedPass123',
+    });
+
+    const storedUser = await User.findById(response.body.user.id)
+      .select('+password');
+
+    expect(response.body.user.password).toBeUndefined();
+    expect(storedUser.password).not.toBe('HashedPass123');
+    await expect(
+      bcrypt.compare('HashedPass123', storedUser.password)
+    ).resolves.toBe(true);
+  });
+
   test('does not allow public registration with an elevated role', async () => {
     const response = await registerCitizen({
       name: 'Admin Attempt',
@@ -158,6 +176,14 @@ describe('Authentication API', () => {
 
   test('rejects access to profile without a token', async () => {
     const response = await request(app).get('/api/auth/me');
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  test('rejects a protected request with an invalid token', async () => {
+    const response = await request(app)
+      .get('/api/complaints')
+      .set('Authorization', 'Bearer invalid-token');
 
     expect(response.statusCode).toBe(401);
   });
@@ -472,6 +498,78 @@ describe('Complaint API', () => {
     expect(response.body.success).toBe(true);
   });
 
+  test('persists complaint history and the complete activity timeline', async () => {
+    const created = await createComplaint();
+    const complaintId = created.body.complaint._id;
+
+    const historyResponse = await request(app)
+      .get('/api/complaints')
+      .set('Authorization', `Bearer ${citizenToken}`);
+
+    expect(historyResponse.statusCode).toBe(200);
+    expect(historyResponse.body.complaints.map((item) => item._id))
+      .toContain(complaintId);
+
+    const followUpResponse = await request(app)
+      .post(`/api/complaints/${complaintId}/follow-ups`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ description: 'The issue remains unresolved.' });
+
+    expect(followUpResponse.statusCode).toBe(200);
+
+    const escalationResponse = await request(app)
+      .patch(`/api/complaints/${complaintId}/escalate`)
+      .set('Authorization', `Bearer ${officerToken}`);
+
+    expect(escalationResponse.statusCode).toBe(200);
+
+    const resolutionResponse = await request(app)
+      .patch(`/api/complaints/${complaintId}/status`)
+      .set('Authorization', `Bearer ${officerToken}`)
+      .send({ status: 'RESOLVED' });
+
+    expect(resolutionResponse.statusCode).toBe(200);
+
+    const detailsResponse = await request(app)
+      .get(`/api/complaints/${complaintId}`)
+      .set('Authorization', `Bearer ${citizenToken}`);
+    const persistedComplaint = await Complaint.findById(complaintId).lean();
+
+    expect(detailsResponse.statusCode).toBe(200);
+    expect(persistedComplaint.status).toBe('RESOLVED');
+    expect(persistedComplaint.currentLevel).toBe('LEVEL_2');
+    expect(persistedComplaint.timeline.map((event) => event.type)).toEqual([
+      'SUBMITTED',
+      'FOLLOW_UP',
+      'ESCALATE',
+      'RESOLVE',
+    ]);
+    expect(persistedComplaint.timeline.every((event) => event.performedBy))
+      .toBe(true);
+  });
+
+  test('does not allow a citizen to add a follow-up to another citizen complaint', async () => {
+    const anotherCitizen = await User.create({
+      name: 'Private Citizen',
+      email: 'private-followup@test.com',
+      password: 'PrivatePass123',
+    });
+    const complaint = await Complaint.create({
+      ...complaintDetails,
+      user: anotherCitizen._id,
+    });
+
+    const response = await request(app)
+      .post(`/api/complaints/${complaint._id}/follow-ups`)
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .send({ description: 'This update should not be accepted.' });
+
+    const persistedComplaint = await Complaint.findById(complaint._id).lean();
+
+    expect(response.statusCode).toBe(404);
+    expect(persistedComplaint.timeline).toHaveLength(0);
+  });
+
   test('allows an officer to update complaint status', async () => {
     const complaintResponse = await createComplaint();
     const complaintId = complaintResponse.body.complaint._id;
@@ -483,6 +581,28 @@ describe('Complaint API', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body.complaint.status).toBe('IN_PROGRESS');
+  });
+
+  test('keeps a complaint resolved when progress and resolution updates race', async () => {
+    const complaintResponse = await createComplaint();
+    const complaintId = complaintResponse.body.complaint._id;
+
+    const responses = await Promise.all([
+      request(app)
+        .patch(`/api/complaints/${complaintId}/status`)
+        .set('Authorization', `Bearer ${officerToken}`)
+        .send({ status: 'IN_PROGRESS' }),
+      request(app)
+        .patch(`/api/complaints/${complaintId}/status`)
+        .set('Authorization', `Bearer ${officerToken}`)
+        .send({ status: 'RESOLVED' }),
+    ]);
+    const persistedComplaint = await Complaint.findById(complaintId).lean();
+
+    expect(responses.some((response) => response.statusCode === 200)).toBe(true);
+    expect(persistedComplaint.status).toBe('RESOLVED');
+    expect(persistedComplaint.timeline.map((event) => event.type))
+      .toContain('RESOLVE');
   });
 
   test('allows an officer to escalate a complaint', async () => {

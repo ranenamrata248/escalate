@@ -220,35 +220,42 @@ const updateComplaintStatus = async (req, res) => {
       });
     }
 
-    const complaint = await Complaint.findById(id);
+    const timelineEvent = {
+      type: status === 'RESOLVED' ? 'RESOLVE' : 'STATUS_UPDATE',
+      description: `Complaint status changed to ${status}.`,
+      performedBy: req.user._id,
+    };
 
-    if (!complaint) {
-      return res.status(404).json({
-        success: false,
-        message: 'Complaint not found.',
-      });
+    const update = {
+      $set: { status },
+      $push: { timeline: timelineEvent },
+    };
+
+    if (status === 'RESOLVED') {
+      update.$set.resolvedAt = new Date();
     }
 
-    if (complaint.status === 'RESOLVED') {
+    const complaint = await Complaint.findOneAndUpdate(
+      { _id: id, status: { $ne: 'RESOLVED' } },
+      update,
+      { new: true, runValidators: true }
+    );
+
+    if (!complaint) {
+      const existingComplaint = await Complaint.findById(id).select('status');
+
+      if (!existingComplaint) {
+        return res.status(404).json({
+          success: false,
+          message: 'Complaint not found.',
+        });
+      }
+
       return res.status(400).json({
         success: false,
         message: 'Resolved complaints cannot be reopened.',
       });
     }
-
-    complaint.status = status;
-
-    if (status === 'RESOLVED') {
-      complaint.resolvedAt = new Date();
-    }
-
-    complaint.timeline.push({
-      type: status === 'RESOLVED' ? 'RESOLVE' : 'STATUS_UPDATE',
-      description: `Complaint status changed to ${status}.`,
-      performedBy: req.user._id,
-    });
-
-    await complaint.save();
 
     return res.status(200).json({
       success: true,
