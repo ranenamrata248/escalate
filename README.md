@@ -224,22 +224,29 @@ npm run build
 ### Homepage
 ![Homepage](screenshots/homepage.png.png)
 
-### Authentication
+### Login
 ![Login](screenshots/login.png.png)
+
+### Registration
 ![Registration](screenshots/register.png.png)
 
-### Complaint Management
+### Complaint Form
 ![Complaint Form](screenshots/complaint-form.png.png)
+
+### My Complaints
 ![My Complaints](screenshots/mycomplaint.png.png)
+
+### Complaint Details
 ![Complaint Details](screenshots/details.png.png)
 
-### Follow-up Workflow
+### Follow-up
 ![Follow-up](screenshots/follow-up.png.png)
+
+### Follow-up Request
 ![Follow-up Request](screenshots/follow-up-request.png.png)
 
 ### Backend Test Results
 ![Backend Tests](screenshots/backend-tests.png.png)
-
 ## 10. Code0 Usage and Assessment Workflow
 
 Code0 was part of the Frigga assessment workflow. A task record is maintained at:
