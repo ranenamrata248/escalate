@@ -29,36 +29,32 @@ Backend tests are implemented using Jest and Supertest. Run them from the server
 
 ## 3. Project Structure
 
-```text
 escalate/
-â”œâ”€â”€ client/
-â”‚   â”œâ”€â”€ public/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ api/
-â”‚   â”‚   â”œâ”€â”€ assets/
-â”‚   â”‚   â”œâ”€â”€ App.jsx
-â”‚   â”‚   â”œâ”€â”€ App.css
-â”‚   â”‚   â””â”€â”€ main.jsx
-â”‚   â””â”€â”€ package.json
-â”‚
-â”œâ”€â”€ server/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ config/
-â”‚   â”‚   â”œâ”€â”€ controllers/
-â”‚   â”‚   â”œâ”€â”€ middleware/
-â”‚   â”‚   â”œâ”€â”€ models/
-â”‚   â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â”œâ”€â”€ tests/
-â”‚   â”‚   â”œâ”€â”€ app.js
-â”‚   â”‚   â””â”€â”€ server.js
-â”‚   â””â”€â”€ package.json
-â”‚
-â”œâ”€â”€ .code0/
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ code0-log.md
-â””â”€â”€ README.md
-```
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── assets/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── main.jsx
+│   └── package.json
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── tests/
+│   │   ├── app.js
+│   │   └── server.js
+│   └── package.json
+├── .code0/
+├── .gitignore
+├── code0-log.md
+└── README.md
 
 ## 4. Backend Functionality
 
